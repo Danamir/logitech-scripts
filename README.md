@@ -18,6 +18,14 @@ Set `smartButton8Way` to `true` to enable 8-way gestures with narrower direction
 Create macros and alter the Left/Right/Up/Down/... `PlayMacro("MacroName")` sections of the code.  
 Or write directly `PressKey()` and `ReleaseKey()` actions.
 
+The script also handles an "eye" button (`eyeButton`, by default 7): it plays the "Eye press" and "Eye release" macros, followed by a single left click on release unless the press was short.
+
+### Smart G Selector + Backspace
+
+Same script, plus a debounced single Backspace on the `g5Button` (by default 5, the G5 thumb button). Unassign that button in the profile so it does not also send its own action.
+
+Each press sends one short Backspace (20 ms), so a long press never triggers the Windows key repeat. Presses closer than `g5MinGap` (default 125 ms) to the previous one are ignored, to filter the switch bounce of a worn button: measured bounces were 40–100 ms apart, deliberate fast clicks 175 ms and up. Ignored presses are logged in the script console.
+
 
 ## Media button
 

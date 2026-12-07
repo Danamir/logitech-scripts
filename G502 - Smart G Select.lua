@@ -15,6 +15,11 @@ local smartButtonDistanceMin = 1000  -- Minimum distance to register a movement
 local smartButtonDistanceMax = 20000  -- Maximum distance for a movement
 local smartButtonMonitorRatio = 16/9  -- Monitor ratio
 
+-- Eye tracking --
+local eyeButton = 7
+local eyeButtonDelta = 200
+local eyeButtonDeltaLong = 500
+
 local function getDirection(dx, dy)
 	-- Helper function to determine direction from deltas
     local absDx = math.abs(dx)
@@ -191,9 +196,39 @@ function OnEvent(event, arg)
 		return
 	end
 
+	if arg == eyeButton then
+          		if event == "MOUSE_BUTTON_PRESSED" then
+			eyeButtonStart = GetRunningTime()
+			eyeButtonDuration = nil
+
+			PlayMacro("Eye press")
+
+		elseif event == "MOUSE_BUTTON_RELEASED" then
+			eyeButtonDuration = GetRunningTime() - eyeButtonStart
+
+			if debug then
+				OutputLogMessage("Click duration ".. eyeButtonDuration /1000 .."s\n")
+			end
+
+			PlayMacro("Eye release")
+
+			if eyeButtonDuration < eyeButtonDelta then
+				OutputLogMessage("Perform eye button short action \n")
+			elseif eyeButtonDuration >= eyeButtonDeltaLong then
+				PressAndReleaseMouseButton(1) -- single left click
+				OutputLogMessage("Perform eye button long action \n")
+			else
+				PressAndReleaseMouseButton(1) -- single left click
+				OutputLogMessage("Perform eye button normal action \n")
+			end
+		end
+
+		return
+	end
+
 	-- Capture other events --
 	OutputLogMessage("Event: "..event.." Arg: "..arg.."\n");
 	if GSelectorActive and (event == "MOUSE_BUTTON_PRESSED" or event == "MOUSE_BUTTON_RELEASED" ) then
 		GSelectorAction = true
 	end
-end
+end
